@@ -1,0 +1,80 @@
+{
+  "name": "infinite-todo",
+  "productName": "Infinite Todo",
+  "version": "1.0.0",
+  "description": "Infinite Todo - a calm desktop calendar, flip clock and tiny-step toolkit.",
+  "author": "Infinite Todo",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win dir",
+    "build:dir": "electron-builder --win dir",
+    "build:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "ical.js": "^2.2.1",
+    "koffi": "^3.3.8"
+  },
+  "build": {
+    "appId": "com.infinitetodo.app",
+    "productName": "Infinite Todo",
+    "copyright": "Copyright © 2026 Infinite Todo",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "assets/icon.png",
+      "assets/icon.ico",
+      "assets/tray.png",
+      "package.json",
+      "!node_modules/ical.js/lib/**",
+      "!node_modules/ical.js/dist/ical.js",
+      "!node_modules/ical.js/dist/ical.min.js",
+      "!node_modules/ical.js/dist/ical.es5.min.cjs",
+      "!node_modules/ical.js/dist/types/**",
+      "!node_modules/ical.js/README.md",
+      "!node_modules/ical.js/CHANGELOG.md"
+    ],
+    "afterPack": "scripts/after-pack.js",
+    "asarUnpack": [
+      "node_modules/@koromix/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Infinite-Todo-${version}.${ext}"
+    },
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "compression": "normal"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zlhdsg/Infinite-todo.git"
+  },
+  "homepage": "https://github.com/zlhdsg/Infinite-todo",
+  "bugs": {
+    "url": "https://github.com/zlhdsg/Infinite-todo/issues"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  }
+}

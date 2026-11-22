@@ -1,0 +1,26 @@
+﻿# dependencies
+node_modules/
+
+# build output
+dist/
+out/
+build/
+
+# local screenshots & debug artifacts
+shots/
+*.log
+.icon-profile/
+.layout-profile/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# temp
+*.tmp
+*.orig.js
+*.orig.html
+*.asar
