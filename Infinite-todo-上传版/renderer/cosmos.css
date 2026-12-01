@@ -1,0 +1,101 @@
+/* ---------- flowing cosmos background ---------- */
+
+:root {
+  --space-ink: #03050d;
+}
+
+html,
+body {
+  background: var(--space-ink);
+}
+
+.app {
+  background: transparent;
+}
+
+.cosmos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 74% 60% at 14% 2%, rgba(42, 67, 128, 0.2), transparent 66%),
+    radial-gradient(ellipse 56% 50% at 88% 20%, rgba(92, 62, 138, 0.14), transparent 64%),
+    radial-gradient(ellipse 80% 56% at 52% 108%, rgba(18, 90, 108, 0.12), transparent 70%),
+    linear-gradient(180deg, #050813 0%, #04060f 46%, #02040a 100%);
+}
+
+/* Slow, soft nebulae; they never cross the calendar aggressively. */
+.cosmos::before,
+.cosmos::after {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  pointer-events: none;
+}
+
+.cosmos::before {
+  background:
+    radial-gradient(ellipse 42% 34% at 30% 34%, rgba(54, 82, 154, 0.17), transparent 62%),
+    radial-gradient(ellipse 38% 30% at 74% 68%, rgba(118, 74, 148, 0.11), transparent 65%),
+    radial-gradient(ellipse 48% 36% at 52% 46%, rgba(24, 92, 122, 0.08), transparent 68%);
+  filter: blur(52px);
+  opacity: 0.78;
+  animation: nebula-flow 84s ease-in-out infinite alternate;
+}
+
+.cosmos::after {
+  background: linear-gradient(
+    116deg,
+    transparent 24%,
+    rgba(96, 118, 178, 0.08) 42%,
+    rgba(150, 157, 207, 0.05) 50%,
+    rgba(88, 112, 176, 0.075) 58%,
+    transparent 76%
+  );
+  filter: blur(34px);
+  opacity: 0.6;
+  transform: rotate(-8deg) scale(1.08);
+  animation: galaxy-drift 110s linear infinite alternate;
+}
+
+#cosmosCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes nebula-flow {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 1.8%, 0) scale(1.06); }
+}
+
+@keyframes galaxy-drift {
+  from { transform: rotate(-8deg) scale(1.08) translate3d(-1%, 0, 0); }
+  to { transform: rotate(-6deg) scale(1.12) translate3d(2%, -1%, 0); }
+}
+
+/* Slightly smoky cards, so the star current reads through the grid while
+   keeping the existing contrast and hierarchy. */
+.day {
+  background: linear-gradient(180deg, rgba(18, 22, 35, 0.5), rgba(9, 12, 20, 0.62));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.day:hover {
+  background: linear-gradient(180deg, rgba(36, 43, 63, 0.62), rgba(17, 21, 32, 0.7));
+}
+
+.day.is-outside {
+  background: linear-gradient(180deg, rgba(13, 16, 26, 0.4), rgba(7, 9, 16, 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmos::before,
+  .cosmos::after {
+    animation: none;
+  }
+}

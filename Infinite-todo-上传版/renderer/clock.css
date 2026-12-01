@@ -1,0 +1,721 @@
+/* ============================================================
+   Immersive flip clock — Infinite Todo 1.0
+   ============================================================ */
+
+.window-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  -webkit-app-region: no-drag;
+}
+
+.window-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.window-bar-actions .window-pill svg {
+  width: 13px;
+  height: 13px;
+}
+
+body.is-note-mode .window-bar-actions {
+  display: none;
+}
+
+body.is-clock-mode {
+  background: #000;
+}
+
+body.is-clock-mode .cosmos {
+  background:
+    radial-gradient(ellipse 64% 50% at 18% 4%, rgba(42, 62, 116, 0.12), transparent 62%),
+    radial-gradient(ellipse 52% 44% at 84% 92%, rgba(74, 52, 120, 0.09), transparent 66%),
+    #000;
+}
+
+body.is-clock-mode .cosmos::before {
+  opacity: 0.34;
+}
+
+body.is-clock-mode .cosmos::after {
+  opacity: 0.26;
+}
+
+body.is-clock-mode .app {
+  border-color: rgba(255, 255, 255, 0.085);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.42) 58%, rgba(0, 0, 0, 0.56));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 30px 80px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px) saturate(112%);
+}
+
+body.is-clock-mode .window-bar::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055) 18%, rgba(255, 255, 255, 0.055) 82%, transparent);
+}
+
+body.is-clock-mode .window-bar-title {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+body.is-clock-mode .win-control {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+body.is-clock-mode .win-control:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body.is-clock-mode .win-control--close:hover {
+  background: var(--mac-red);
+}
+
+body.is-clock-mode .window-pill {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px);
+}
+
+body.is-clock-mode .window-pill:hover {
+  background: rgba(255, 255, 255, 0.085);
+  color: #fff;
+}
+
+body.is-clock-mode .window-pill[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+body.is-clock-mode .settings-link {
+  display: none;
+}
+
+.immersive-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px 14px;
+  color: #fff;
+  animation: clock-view-in 520ms cubic-bezier(0.2, 0.78, 0.18, 1) both;
+}
+
+@keyframes clock-view-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.immersive-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.immersive-toolbar {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.immersive-status,
+.immersive-toolbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.immersive-status {
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.44);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.immersive-orbit {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.64);
+}
+
+.immersive-orbit::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  animation: orbit-pulse 3.4s ease-out infinite;
+}
+
+@keyframes orbit-pulse {
+  0%, 30% { opacity: 0; transform: scale(0.5); }
+  45% { opacity: 0.65; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.immersive-toolbar-actions {
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.clock-chip {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.56);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  backdrop-filter: blur(16px) saturate(125%);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+    transform 120ms ease;
+}
+
+.clock-chip:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.clock-chip:active {
+  transform: scale(0.97);
+}
+
+.clock-chip[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+
+.clock-chip--exit {
+  margin-left: 2px;
+}
+
+.clock-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.clock-surface {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.flip-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 16px);
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.52));
+}
+
+.flip-group {
+  display: flex;
+  gap: clamp(5px, 0.55vw, 9px);
+  perspective: 1100px;
+}
+
+.flip-digit {
+  position: relative;
+  width: clamp(66px, 8.6vw, 112px);
+  height: clamp(112px, 23vh, 190px);
+  perspective: 1100px;
+  border-radius: clamp(12px, 1.35vw, 19px);
+  background: #08080c;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 32px rgba(0, 0, 0, 0.5);
+}
+
+.flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #24242c 0%, #16161d 84%, #101015 100%);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.flip-half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.085), transparent 35%, transparent 65%, rgba(0, 0, 0, 0.12)),
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 62%);
+}
+
+.flip-upper,
+.flap-upper {
+  top: 0;
+  border-radius: clamp(12px, 1.35vw, 19px) clamp(12px, 1.35vw, 19px) 4px 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
+}
+
+.flip-lower,
+.flap-lower {
+  bottom: 0;
+  border-radius: 4px 4px clamp(12px, 1.35vw, 19px) clamp(12px, 1.35vw, 19px);
+  background:
+    linear-gradient(180deg, #111116 0%, #18181f 48%, #202027 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.flip-upper { z-index: 1; }
+.flip-lower { z-index: 1; }
+.flap-upper {
+  z-index: 5;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+.flap-lower {
+  z-index: 4;
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.flip-glyph {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI",
+    "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  font-size: clamp(78px, 15.5vh, 142px);
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 22px rgba(255, 255, 255, 0.06);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.flip-upper .flip-glyph,
+.flap-upper .flip-glyph {
+  top: 0;
+}
+
+.flip-lower .flip-glyph,
+.flap-lower .flip-glyph {
+  bottom: 0;
+}
+
+.flip-hinge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 7;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(255, 255, 255, 0.06));
+  pointer-events: none;
+}
+
+.flip-colon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(13px, 3.4vh, 26px);
+  width: clamp(14px, 1.6vw, 22px);
+  height: clamp(112px, 23vh, 190px);
+  padding: 0 2px;
+}
+
+.flip-colon i {
+  width: clamp(5px, 0.55vw, 7px);
+  height: clamp(5px, 0.55vw, 7px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.36);
+  animation: colon-breathe 2.4s ease-in-out infinite;
+}
+
+.flip-colon i:last-child {
+  animation-delay: 0.14s;
+}
+
+@keyframes colon-breathe {
+  0%, 100% { opacity: 0.92; transform: scale(1); }
+  50% { opacity: 0.52; transform: scale(0.82); }
+}
+
+.clock-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: clamp(20px, 3.4vh, 34px);
+  color: rgba(255, 255, 255, 0.38);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.clock-meta-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+#clockSub {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.immersive-view.is-countdown-running #clockSub {
+  color: rgba(142, 201, 255, 0.82);
+}
+
+.immersive-view.is-countdown-done #clockSub {
+  color: #fff;
+}
+
+.immersive-view.is-countdown-done .flip-digit {
+  animation: clock-done-glow 1.4s ease-out both;
+}
+
+@keyframes clock-done-glow {
+  0% { box-shadow: 0 1px 0 rgba(255,255,255,.12), 0 0 0 0 rgba(255,255,255,.42), 0 18px 32px rgba(0,0,0,.5); }
+  22% { box-shadow: 0 1px 0 rgba(255,255,255,.2), 0 0 34px 4px rgba(255,255,255,.24), 0 18px 32px rgba(0,0,0,.5); }
+  100% { box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 0 0 0 rgba(255,255,255,0), 0 18px 32px rgba(0,0,0,.5); }
+}
+
+.countdown-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+.countdown-dock[hidden] {
+  display: none;
+}
+
+.countdown-dock button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.58);
+  font-family: var(--font-cn);
+  font-size: 11px;
+  backdrop-filter: blur(14px);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.countdown-dock button:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.countdown-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(0, 0, 0, 0.46);
+  backdrop-filter: blur(20px) saturate(115%);
+  animation: countdown-panel-in 220ms ease both;
+}
+
+@keyframes countdown-panel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.countdown-card {
+  width: min(430px, 100%);
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 20px;
+  background:
+    linear-gradient(155deg, rgba(36, 38, 49, 0.94), rgba(11, 12, 18, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 30px 80px rgba(0, 0, 0, 0.62);
+  animation: countdown-card-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes countdown-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.countdown-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.countdown-eyebrow {
+  margin: 0 0 5px;
+  color: rgba(255, 255, 255, 0.3);
+  font-family: "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.countdown-title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-cn);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.countdown-close {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.countdown-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.countdown-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.countdown-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 8px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.countdown-field:focus-within {
+  border-color: rgba(10, 132, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.1);
+}
+
+.countdown-field input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: "SF Pro Display", "Segoe UI", sans-serif;
+  font-size: 28px;
+  font-weight: 550;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: 0;
+  user-select: text;
+  -moz-appearance: textfield;
+}
+
+.countdown-field input::-webkit-outer-spin-button,
+.countdown-field input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.countdown-field span {
+  color: rgba(255, 255, 255, 0.36);
+  font-family: var(--font-cn);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.countdown-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.countdown-presets button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.48);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.countdown-presets button:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.countdown-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.countdown-actions button {
+  height: 36px;
+  border-radius: 9px;
+  font-family: var(--font-cn);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.countdown-start {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #f5f7ff;
+  color: #0a0b10;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.24);
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.countdown-start:hover {
+  background: #fff;
+}
+
+.countdown-start:active {
+  transform: scale(0.992);
+}
+
+.countdown-reset {
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.countdown-reset:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.countdown-hint {
+  margin: 13px 0 0;
+  color: rgba(255, 255, 255, 0.25);
+  font-family: var(--font-cn);
+  font-size: 10px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@keyframes stopwatch-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.countdown-card.is-shaking {
+  animation: countdown-card-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    stopwatch-shake 240ms ease 280ms 1;
+}
+
+@media (max-width: 1120px) {
+  .window-bar-left { gap: 12px; }
+  .window-bar-actions .window-pill { padding: 0 9px; }
+  .immersive-toolbar { top: 0; }
+  .clock-meta { letter-spacing: 0.05em; }
+}
+
+@media (max-height: 700px) {
+  .immersive-view { padding-top: 2px; padding-bottom: 4px; }
+  .clock-meta { margin-top: 16px; }
+  .countdown-dock { margin-top: 14px; }
+  .countdown-card { padding: 20px; }
+  .countdown-inputs { margin-top: 14px; }
+  .countdown-actions { margin-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .immersive-view,
+  .countdown-panel,
+  .countdown-card,
+  .flip-digit,
+  .immersive-orbit::after,
+  .flip-colon i {
+    animation: none !important;
+  }
+  .flip-half,
+  .flip-glyph {
+    transition: none !important;
+  }
+}

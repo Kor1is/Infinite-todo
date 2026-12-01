@@ -1,0 +1,333 @@
+/* ============================================================
+   Custom backdrop — image, fit, zoom, blur, opacity
+   ============================================================ */
+
+.custom-backdrop {
+  position: fixed;
+  border-radius: var(--window-radius);
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #03050d;
+  opacity: 1;
+  transition: opacity 260ms ease;
+}
+
+.custom-backdrop[hidden] {
+  display: none !important;
+}
+
+.custom-backdrop__layer {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Tiled images render on the layer itself, so it owns the media filters. */
+.custom-backdrop__layer[data-tile="1"] {
+  opacity: var(--bg-opacity, 1);
+  filter: blur(var(--bg-blur, 0px));
+}
+
+.custom-backdrop__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--bg-fit, cover);
+  object-position: center;
+  opacity: var(--bg-opacity, 1);
+  filter: blur(var(--bg-blur, 0px));
+  transform: scale(var(--bg-zoom, 1));
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.custom-backdrop__media[hidden] {
+  display: none !important;
+}
+
+.custom-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  opacity: var(--bg-dim, 0.55);
+  background:
+    radial-gradient(ellipse 92% 82% at 50% 44%, rgba(3, 5, 13, 0) 38%, rgba(3, 5, 13, 0.72) 100%),
+    linear-gradient(180deg, rgba(3, 5, 13, 0.5), rgba(3, 5, 13, 0.58));
+  transition: opacity 160ms ease;
+}
+
+/* Stars stay available on top of a custom background. */
+body.has-custom-backdrop .cosmos {
+  z-index: 1;
+  background: transparent;
+}
+
+body.has-custom-backdrop .cosmos::before,
+body.has-custom-backdrop .cosmos::after {
+  opacity: 0;
+  animation: none;
+}
+
+body.has-custom-backdrop:not(.backdrop-stars) #cosmosCanvas {
+  display: none;
+}
+
+body.has-custom-backdrop .app {
+  z-index: 2;
+  /* Let the custom backdrop show through the shell; the glass cards still
+     carry enough tint to keep text readable. */
+  background: linear-gradient(155deg, rgba(14, 18, 32, 0.42), rgba(6, 9, 18, 0.55) 62%, rgba(4, 6, 13, 0.62));
+  backdrop-filter: blur(8px) saturate(125%);
+}
+
+body.has-custom-backdrop.is-clock-mode .app {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.5) 58%, rgba(0, 0, 0, 0.62));
+}
+
+body.has-custom-backdrop.is-note-mode .app {
+  background: linear-gradient(155deg, rgba(14, 18, 32, 0.5), rgba(6, 9, 18, 0.62));
+}
+
+body.has-custom-backdrop.is-clock-mode .cosmos {
+  background: transparent;
+}
+
+body.has-custom-backdrop.is-clock-mode .cosmos::before,
+body.has-custom-backdrop.is-clock-mode .cosmos::after {
+  opacity: 0;
+}
+
+.bg-frame.is-dragging {
+  border-color: rgba(10, 132, 255, 0.55);
+  background: rgba(10, 132, 255, 0.1);
+}
+
+body.is-clock-mode .custom-backdrop__scrim {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 46%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.58));
+}
+
+body.is-note-mode .custom-backdrop__scrim {
+  background: linear-gradient(180deg, rgba(3, 5, 13, 0.5), rgba(3, 5, 13, 0.62));
+}
+
+/* ---------- settings section ---------- */
+
+.settings-bg .settings-help {
+  margin-bottom: 12px;
+}
+
+.bg-frame {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.bg-frame-thumb {
+  flex: none;
+  width: 52px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #05070f;
+  background-image: radial-gradient(ellipse at 30% 30%, rgba(54, 82, 154, 0.85), transparent 62%),
+    radial-gradient(ellipse at 72% 70%, rgba(118, 74, 148, 0.7), transparent 64%),
+    radial-gradient(1px 1px at 20% 40%, #fff, transparent),
+    radial-gradient(1px 1px at 60% 25%, #fff, transparent),
+    radial-gradient(1px 1px at 78% 58%, #fff, transparent);
+  background-size: cover;
+  overflow: hidden;
+}
+
+.bg-frame-thumb.has-media {
+  background-image: none;
+  background-size: cover;
+  background-position: center;
+}
+
+.bg-frame-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bg-frame-text b {
+  color: rgba(245, 248, 255, 0.92);
+  font-family: var(--font-cn);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-frame-text em {
+  color: var(--ink-3);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+  font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-pick {
+  flex: none;
+  border: 1px solid rgba(10, 132, 255, 0.28) !important;
+  background: rgba(10, 132, 255, 0.14) !important;
+  color: #9ed2ff !important;
+  white-space: nowrap;
+}
+
+.bg-pick:hover {
+  background: rgba(10, 132, 255, 0.22) !important;
+}
+
+.bg-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.bg-toggle {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--ink-2);
+  font-family: var(--font-cn);
+  font-size: 11px;
+}
+
+.bg-toggle[aria-pressed="true"] {
+  border-color: rgba(10, 132, 255, 0.34);
+  background: rgba(10, 132, 255, 0.16);
+  color: #9ed2ff;
+}
+
+.bg-format {
+  margin: 0 0 0 auto !important;
+  text-align: right;
+  font-size: 10px !important;
+}
+
+.bg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px 12px;
+  margin-top: 12px;
+}
+
+.bg-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bg-field--wide {
+  grid-column: 1 / -1;
+}
+
+.bg-field > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font-family: var(--font-cn);
+  font-size: 10.5px;
+}
+
+.bg-field > span b {
+  color: var(--ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-field select {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  font-family: var(--font-cn);
+  font-size: 11.5px;
+  outline: 0;
+  appearance: none;
+}
+
+.bg-field select:focus {
+  border-color: rgba(10, 132, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12);
+}
+
+.bg-range {
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: 0;
+}
+
+.bg-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(10, 132, 255, 0.75), rgba(255, 255, 255, 0.14));
+}
+
+.bg-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
+.bg-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.4);
+}
+
+.bg-field select:focus-visible,
+.bg-pick:focus-visible,
+.bg-toggle:focus-visible,
+.bg-range:focus-visible {
+  outline: 2px solid rgba(10, 132, 255, 0.66);
+  outline-offset: 1px;
+}
+
+.bg-field select option {
+  background: #1b1f2e;
+  color: #f5f7ff;
+}
+
+@media (max-width: 560px) {
+  .bg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-backdrop,
+  .custom-backdrop__media {
+    transition: none;
+  }
+}

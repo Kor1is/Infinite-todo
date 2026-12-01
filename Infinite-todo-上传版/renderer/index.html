@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob: moon-bg:; media-src 'self' blob: moon-bg:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; font-src 'self' data:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Infinite Todo</title>
+  <link rel="stylesheet" href="tailwind.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="cosmos.css" />
+  <link rel="stylesheet" href="macos.css" />
+  <link rel="stylesheet" href="clock.css" />
+  <link rel="stylesheet" href="tools.css" />
+  <link rel="stylesheet" href="backdrop.css" />
+</head>
+<body>
+  <div class="cosmos" aria-hidden="true">
+    <canvas id="cosmosCanvas"></canvas>
+  </div>
+  <div id="customBackdrop" class="custom-backdrop" aria-hidden="true" hidden>
+    <div id="customBackdropLayer" class="custom-backdrop__layer">
+      <img id="customBackdropImage" class="custom-backdrop__media" alt="" hidden />
+    </div>
+    <span class="custom-backdrop__scrim"></span>
+  </div>
+  <main id="app" class="app">
+  <header class="window-bar" id="windowBar">
+    <div class="window-bar-left">
+      <div class="traffic" aria-label="窗口控制">
+        <button class="traffic-btn traffic-close" type="button" data-window-action="hide" aria-label="收起窗口" title="收起窗口"></button>
+        <button class="traffic-btn traffic-min" type="button" data-window-action="minimize" aria-label="最小化" title="最小化"></button>
+        <button class="traffic-btn traffic-max" type="button" data-window-action="zoom" aria-label="放大或还原" title="放大或还原"></button>
+      </div>
+      <div class="window-bar-actions">
+        <button id="immersionBtn" class="window-pill" type="button" aria-pressed="false" title="进入沉浸翻页时钟">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.1 1.8"/></svg>
+          <span>沉浸</span>
+        </button>
+        <button id="toolsBtn" class="window-pill" type="button" aria-pressed="false" title="小步 · 把太大的事拆成一小步">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h12"/><path d="M17.6 10.4l1.8 1.8 2.6-3"/></svg>
+          <span>小步</span>
+        </button>
+        <button id="countdownBtn" class="window-pill" type="button" title="打开倒计时">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10M7 20h10M8 4c0 4 3.9 4.9 4 8-.1 3.1-4 4-4 8M16 4c0 4-3.9 4.9-4 8 .1 3.1 4 4 4 8"/></svg>
+          <span>倒计时</span>
+        </button>
+      </div>
+    </div>
+    <div class="window-bar-title">Infinite Todo</div>
+    <div class="window-bar-tools">
+      <button id="noteModeBtn" class="window-pill" type="button" aria-pressed="false" title="切换为置顶小纸条">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v7.1L13.1 19H6.5A1.5 1.5 0 0 1 5 17.5v-11a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M13 19v-4.4a1.1 1.1 0 0 1 1.1-1.1H19"/></svg>
+        <span id="noteModeLabel">小纸条</span>
+      </button>
+      <div class="win-controls" role="group" aria-label="窗口控制">
+        <button class="win-control" type="button" data-window-action="minimize" title="最小化" aria-label="最小化">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7"/></svg>
+        </button>
+        <button class="win-control" type="button" data-window-action="zoom" title="最大化或还原" aria-label="最大化或还原">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg>
+        </button>
+        <button class="win-control win-control--close" type="button" data-window-action="hide" title="关闭到托盘" aria-label="关闭到托盘">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div id="calendarView" class="calendar-view">
+    <header class="topbar flex items-center">
+      <h1 id="monthTitle" class="month-title">2026年11月</h1>
+      <nav class="nav flex items-center" aria-label="月份切换">
+        <button id="prevMonth" class="icon-btn" type="button" aria-label="上个月">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button id="nextMonth" class="icon-btn" type="button" aria-label="下个月">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <button id="todayBtn" class="today-btn" type="button">今天</button>
+      </nav>
+    </header>
+
+    <div class="weekdays" aria-hidden="true">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+
+    <section id="calendar" class="calendar" role="grid" aria-label="月历"></section>
+
+    <button id="openSettings" class="settings-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.1.4.35.75.7 1 .3.2.66.3 1.03.3h.1v4h-.1a1.7 1.7 0 0 0-1.73 1.7Z"/></svg><span>设置</span></button>
+  </div>
+
+  <section id="noteView" class="note-view" aria-label="置顶小纸条" hidden>
+    <header class="note-head">
+      <div class="note-kicker">
+        <button id="notePrev" class="note-step" type="button" aria-label="前一天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span id="noteWeekday">星期三</span>
+        <button id="noteNext" class="note-step" type="button" aria-label="后一天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="noteToday" class="note-today" type="button">今天</button>
+      </div>
+      <div class="note-date-row">
+        <div>
+          <h2 id="noteDate" class="note-date">1月21日</h2>
+          <p id="noteLunar" class="note-lunar">农历腊月初三</p>
+        </div>
+        <span class="note-pin-state" title="小纸条始终置顶">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 5 4 4v1H6v-1l4-4-1-5Z"/><path d="M12 14v6"/></svg>
+          置顶
+        </span>
+      </div>
+    </header>
+
+    <div class="note-scroll">
+      <section class="note-section">
+        <div class="note-section-head">
+          <span>日程</span><span id="noteEventCount" class="note-count"></span>
+        </div>
+        <div id="noteEvents" class="note-events"></div>
+      </section>
+
+      <section class="note-section">
+        <div class="note-section-head">
+          <span>待办</span><span id="noteTodoCount" class="note-count"></span>
+        </div>
+        <div id="noteTodos" class="note-todos"></div>
+        <form id="noteTodoForm" class="note-todo-form">
+          <input id="noteTodoInput" type="text" maxlength="240" autocomplete="off" placeholder="写下一件事…" />
+          <button type="submit" aria-label="添加待办">+</button>
+        </form>
+      </section>
+    </div>
+
+    <footer class="note-foot">
+      <span>小纸条 · 始终置顶</span>
+      <button id="noteExpand" class="note-expand" type="button">展开月历</button>
+    </footer>
+  </section>
+
+  <section id="immersiveView" class="immersive-view" aria-label="沉浸翻页时钟" hidden>
+    <div class="immersive-inner">
+      <div class="immersive-toolbar">
+        <div class="immersive-status">
+          <i class="immersive-orbit" aria-hidden="true"></i>
+          <span id="clockStatusText">本地时钟 · 与系统同步</span>
+        </div>
+        <div class="immersive-toolbar-actions">
+          <button id="clockModeBtn" class="clock-chip" type="button" aria-pressed="true">时钟</button>
+          <button id="countdownModeBtn" class="clock-chip" type="button" aria-pressed="false">倒计时</button>
+          <button id="countdownChip" class="clock-chip" type="button" title="设定倒计时">设定</button>
+          <button id="clockExitBtn" class="clock-chip clock-chip--exit" type="button" title="返回月历">返回</button>
+        </div>
+      </div>
+
+      <div class="clock-stage">
+        <div class="clock-surface">
+          <div id="flipClock" class="flip-clock" role="timer" aria-live="off" aria-label="翻页时钟"></div>
+        </div>
+        <div class="clock-meta" aria-hidden="true">
+          <span id="clockDay"></span>
+          <i class="clock-meta-dot"></i>
+          <span id="clockSub">本地时间 · 与系统同步</span>
+        </div>
+        <div id="countdownDock" class="countdown-dock" hidden>
+          <button id="cdPause" type="button">暂停</button>
+          <button id="cdDockReset" type="button">重置</button>
+          <button id="cdEdit" type="button">重新设定</button>
+        </div>
+      </div>
+
+      <div id="countdownPanel" class="countdown-panel" role="dialog" aria-modal="true" aria-labelledby="countdownTitle" hidden>
+        <section class="countdown-card">
+          <header class="countdown-card-head">
+            <div>
+              <p class="countdown-eyebrow">COUNTDOWN</p>
+              <h2 id="countdownTitle" class="countdown-title">倒计时</h2>
+            </div>
+            <button id="cdClose" class="countdown-close" type="button" aria-label="关闭倒计时设置">×</button>
+          </header>
+          <div class="countdown-inputs">
+            <label class="countdown-field">
+              <input id="cdHours" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="小时" />
+              <span>小时</span>
+            </label>
+            <label class="countdown-field">
+              <input id="cdMinutes" type="number" min="0" max="59" step="1" value="5" inputmode="numeric" aria-label="分钟" />
+              <span>分钟</span>
+            </label>
+            <label class="countdown-field">
+              <input id="cdSeconds" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" aria-label="秒" />
+              <span>秒</span>
+            </label>
+          </div>
+          <div class="countdown-presets">
+            <button type="button" data-countdown-seconds="60">1 分钟</button>
+            <button type="button" data-countdown-seconds="300">5 分钟</button>
+            <button type="button" data-countdown-seconds="600">10 分钟</button>
+            <button type="button" data-countdown-seconds="1500">25 分钟</button>
+            <button type="button" data-countdown-seconds="3600">60 分钟</button>
+          </div>
+          <div class="countdown-actions">
+            <button id="cdStart" class="countdown-start" type="button">开始倒计时</button>
+            <button id="cdReset" class="countdown-reset" type="button">重置为 5 分钟</button>
+          </div>
+          <p class="countdown-hint">按 Enter 开始 · 倒计时按真实时间计算，切回窗口也不会走偏</p>
+        </section>
+      </div>
+
+      <span id="clockA11y" class="sr-only" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="toolsView" class="tools-view" aria-label="小步工具" hidden></section>
+  </main>
+
+  <div id="dayOverlay" class="overlay" hidden>
+    <section class="day-panel" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+      <header class="day-head flex items-start justify-between">
+        <div>
+          <h2 id="dayTitle" class="day-title">11月21日</h2>
+          <p id="dayMeta" class="day-meta">星期六 · 十月十三</p>
+        </div>
+        <button id="closeDay" class="icon-btn icon-btn--sm" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+      <div class="day-body">
+        <section class="day-section">
+          <div class="section-head flex items-center justify-between">
+            <span>日程</span><span id="eventCount" class="section-count"></span>
+          </div>
+          <div id="dayEvents" class="event-list"></div>
+        </section>
+        <section class="day-section">
+          <div class="section-head flex items-center justify-between">
+            <span>待办</span><span id="todoCount" class="section-count"></span>
+          </div>
+          <div id="dayTodos" class="todo-list"></div>
+          <form id="todoForm" class="todo-add flex items-center">
+            <input id="todoInput" type="text" maxlength="240" autocomplete="off" placeholder="添加一条待办，回车保存" />
+            <button type="submit">添加</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div id="settingsOverlay" class="overlay" hidden>
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-head flex items-start justify-between">
+        <div>
+          <h2 id="settingsTitle" class="day-title">设置</h2>
+          <p class="day-meta">窗口、启动与日历同步</p>
+        </div>
+        <button id="closeSettings" class="icon-btn icon-btn--sm" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </header>
+
+      <section class="settings-section">
+        <p class="section-label">窗口</p>
+        <div id="modeList" class="mode-list">
+          <button class="mode-row" type="button" data-mode="desktop">
+            <span><b>钉在桌面</b><em>在桌面图标之上，其他窗口之下</em></span><i class="check"></i>
+          </button>
+          <button class="mode-row" type="button" data-mode="top">
+            <span><b>悬浮置顶</b><em>始终显示在所有软件上层</em></span><i class="check"></i>
+          </button>
+          <button class="mode-row" type="button" data-mode="normal">
+            <span><b>普通窗口</b><em>和普通软件一样，不置顶</em></span><i class="check"></i>
+          </button>
+        </div>
+        <p id="modeNote" class="settings-note"></p>
+      </section>
+
+      <section class="settings-section">
+        <p class="section-label">启动</p>
+        <button id="launchToggle" class="switch-row flex items-center justify-between" type="button" aria-pressed="false">
+          <span>开机时自动打开</span>
+          <i class="switch"><b></b></i>
+        </button>
+      </section>
+
+      <section class="settings-section">
+        <p class="section-label">在线日历</p>
+        <p class="settings-help">粘贴 Google / Outlook / iCloud 的日历订阅（ICS）地址。只读同步，日程显示在对应日期。</p>
+        <div class="calendar-form flex items-center">
+          <input id="calendarUrl" type="url" placeholder="https://…/basic.ics" autocomplete="off" spellcheck="false" />
+          <button id="connectCalendar" class="text-btn" type="button">连接</button>
+        </div>
+        <div class="calendar-actions flex items-center justify-between">
+          <span id="calendarStatus" class="settings-note">未连接</span>
+          <span class="flex items-center">
+            <button id="refreshCalendar" class="text-btn" type="button" hidden>刷新</button>
+            <button id="disconnectCalendar" class="text-btn" type="button" hidden>断开</button>
+          </span>
+        </div>
+      </section>
+
+
+      <section class="settings-section settings-bg">
+        <p class="section-label">背景</p>
+        <p class="settings-help">用一张图片替换星空。文件会复制到本机数据目录，原文件移动或删除也不影响。</p>
+        <div class="bg-frame">
+          <span id="bgThumb" class="bg-frame-thumb" aria-hidden="true"></span>
+          <span class="bg-frame-text">
+            <b id="bgTitle">流动星空</b>
+            <em id="bgSub">默认动态背景 · 偶尔有流星</em>
+          </span>
+          <button id="bgPick" class="text-btn bg-pick" type="button">选择文件</button>
+        </div>
+        <div class="bg-actions-row">
+          <button id="bgStarsToggle" class="bg-toggle" type="button" aria-pressed="true" hidden>叠加星空</button>
+          <button id="bgClear" class="text-btn" type="button">恢复默认</button>
+          <span id="bgFormat" class="settings-note bg-format">图片 · 自适应窗口</span>
+        </div>
+        <div class="bg-grid">
+          <label class="bg-field">
+            <span>适配方式</span>
+            <select id="bgFit">
+              <option value="cover">铺满窗口（自动裁切）</option>
+              <option value="contain">完整显示（留黑边）</option>
+              <option value="fill">拉伸铺满</option>
+              <option value="center">原始大小居中</option>
+              <option value="tile">平铺（仅图片）</option>
+            </select>
+          </label>
+          <label class="bg-field">
+            <span>缩放 <b id="bgZoomValue">100%</b></span>
+            <input id="bgZoom" class="bg-range" type="range" min="50" max="200" step="1" value="100" />
+          </label>
+          <label class="bg-field">
+            <span>模糊 <b id="bgBlurValue">0px</b></span>
+            <input id="bgBlur" class="bg-range" type="range" min="0" max="24" step="1" value="0" />
+          </label>
+          <label class="bg-field bg-field--wide">
+            <span>不透明度 <b id="bgOpacityValue">100%</b></span>
+            <input id="bgOpacity" class="bg-range" type="range" min="0" max="100" step="1" value="100" />
+          </label>
+          <label class="bg-field bg-field--wide">
+            <span>遮罩强度 <b id="bgDimValue">55%</b></span>
+            <input id="bgDim" class="bg-range" type="range" min="0" max="100" step="1" value="55" />
+          </label>
+        </div>
+        <p id="bgMessage" class="settings-note" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="settings-section settings-ai">
+        <p class="section-label">AI 模型（可选）</p>
+        <p class="settings-help">不填也能用：每个工具都有本地基础模式。填写后，内容会发送到你指定的模型服务；API Key 只保存在本机，优先使用系统加密存储。</p>
+        <div class="ai-status-row">
+          <span id="aiStatus" class="settings-note">本地基础模式</span>
+          <span id="aiCryptoNote" class="settings-note"></span>
+        </div>
+        <div class="ai-form">
+          <label class="ai-field">
+            <span>接口地址</span>
+            <input id="aiBaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label class="ai-field">
+            <span>模型名</span>
+            <input id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat" />
+          </label>
+          <label class="ai-field">
+            <span>API Key</span>
+            <input id="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="已保存时留空即可" />
+          </label>
+        </div>
+        <div class="ai-actions">
+          <button id="aiSave" class="text-btn" type="button">保存</button>
+          <button id="aiTest" class="text-btn" type="button">测试连接</button>
+          <button id="aiClearKey" class="text-btn" type="button">清除 Key</button>
+        </div>
+        <p id="aiMessage" class="settings-note" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="settings-foot flex items-center justify-between">
+        <span id="versionText">Infinite Todo v1.0.0</span>
+        <button id="hideWindow" class="text-btn" type="button">收起到托盘</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="lunar-data.js"></script>
+  <script src="cosmos.js"></script>
+  <script src="clock.js"></script>
+  <script src="tools.js"></script>
+  <script src="backdrop.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Infinite Todo</title>
+  <link rel="stylesheet" href="splash.css" />
+</head>
+<body class="splash-body">
+  <main class="splash" id="splash">
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div class="aurora aurora-a" aria-hidden="true"></div>
+    <div class="aurora aurora-b" aria-hidden="true"></div>
+    <div class="splash-top">
+      <span class="monogram">∞</span>
+      <span class="edition">INFINITE TODO&nbsp;&nbsp;/&nbsp;&nbsp;01</span>
+    </div>
+
+    <div class="moon-stage">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="orbit" aria-hidden="true"><i></i></div>
+      <div class="moon" aria-hidden="true">
+        <div class="moon-body">
+          <i class="crater c1"></i>
+          <i class="crater c2"></i>
+          <i class="crater c3"></i>
+          <i class="crater c4"></i>
+          <i class="crater c5"></i>
+          <i class="crater c6"></i>
+          <span class="maria m1"></span>
+          <span class="maria m2"></span>
+        </div>
+        <div class="moon-shadow"></div>
+        <div class="moon-rim"></div>
+      </div>
+      <span class="spark spark-a" aria-hidden="true"></span>
+      <span class="spark spark-b" aria-hidden="true"></span>
+      <span class="spark spark-c" aria-hidden="true"></span>
+    </div>
+
+    <div class="splash-copy">
+      <h1>Infinite Todo</h1>
+      <p>每天一点，Infinite Todo</p>
+    </div>
+
+    <div class="progress">
+      <div class="progress-head">
+        <span id="phaseText">望月 · 100%</span>
+        <span class="progress-hint">正在收拢月光</span>
+      </div>
+      <div class="progress-track"><i></i></div>
+    </div>
+
+    <div class="corner">A QUIET PLACE<br />FOR SMALL THINGS</div>
+  </main>
+  <script src="splash.js"></script>
+</body>
+</html>
